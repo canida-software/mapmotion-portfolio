@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -35,15 +36,32 @@ OUT_DATA = REPO / "data" / "posters.json"
 # not enough to print.
 SIZES = (480, 960, 1600)
 
-# File key -> the style's product name, shown on the site (names from the
-# catalog production notes in map-motion-posters).
-STYLES = [
-    ("01_Watercolor", "Venice Jewel"),
-    ("02_VanGogh", "Van Gogh Impasto"),
-    ("03_SumiE", "Japanese Sumi-e"),
-    ("04_ArtDeco", "Art Deco"),
-    ("05_Bauhaus", "Bauhaus Risograph"),
-    ("06_WatercolorVintage", "Vintage Atlas"),
+# File key -> the style's name on the site. Places don't all carry the same
+# styles: each place shows the styles its folder holds.
+STYLES = {
+    "01_Watercolor": "Venice Jewel",
+    "02_VanGogh": "Van Gogh",
+    "03_SumiE": "Japanese Sumi-e",
+    "04_ArtDeco": "Art Deco",
+    "05_Bauhaus": "Bauhaus",
+    "06_WatercolorVintage": "Vintage Atlas",
+    "07_Funkis": "Funkis",
+    "08_StockholmDesignLab": "Stockholm Design Lab",
+}
+
+# Places that _scripts/places-catalog.json does not list yet.
+EXTRA_PLACES = [
+    {
+        "slug": "11-stockholm",
+        "title": "Stockholm",
+        "subtitle": "Sverige",
+        "orientation": "portrait",
+        "titlePos": "bottom-left",
+        # Both Stockholm posters set the title in a full-width block at the
+        # foot, about a fifth of the poster tall.
+        "titlePlate": True,
+        "plateZoom": 1.26,
+    },
 ]
 
 # One ratio per place: 7x5 for landscape places, 5x7 for portrait ones.
@@ -51,18 +69,25 @@ RATIO = {"landscape": "7x5", "portrait": "5x7"}
 
 QUALITY = {"avif": 55, "webp": 78, "jpg": 80}
 
-
-def master_name(place: dict, style_key: str) -> str:
-    # Folder "06-rio-de-janeiro" -> file prefix "Rio_de_Janeiro"; read the
-    # prefix off the files instead of guessing it from the title.
-    return f"{place['_prefix']}_{RATIO[place['orientation']]}_{style_key}.jpg"
+# "Rio_de_Janeiro_7x5_02_VanGogh.jpg" -> prefix, ratio, style key
+MASTER_RE = re.compile(r"^(?P<prefix>.+)_(?P<ratio>\d+x\d+)_(?P<key>\d\d_[A-Za-z]+)\.jpg$")
 
 
-def find_prefix(folder: Path) -> str:
-    for f in sorted(folder.glob("*_01_Watercolor.jpg")):
-        # "Rio_de_Janeiro_3x2_01_Watercolor.jpg" -> "Rio_de_Janeiro"
-        return f.name.removesuffix("_01_Watercolor.jpg").rsplit("_", 1)[0]
-    raise SystemExit(f"no *_01_Watercolor.jpg in {folder}")
+def masters_for(folder: Path, ratio: str) -> list[tuple[str, Path]]:
+    """(style key, file) for every master of this ratio, in style order.
+    Variants such as *_01_Watercolor_LargeIsland.jpg and the contact sheets
+    don't match the pattern and are left out."""
+    found = []
+    for f in folder.glob(f"*_{ratio}_*.jpg"):
+        m = MASTER_RE.match(f.name)
+        if not m or m["ratio"] != ratio:
+            continue
+        if m["key"] not in STYLES:
+            sys.exit(f"unknown style {m['key']!r} in {f}; add it to STYLES")
+        found.append((m["key"], f))
+    if not found:
+        sys.exit(f"no {ratio} masters in {folder}")
+    return sorted(found)
 
 
 def build_one(job: tuple[str, str, str, bool]) -> dict:
@@ -103,16 +128,15 @@ def main() -> None:
 
     masters: Path = args.masters
     places = json.loads((masters / "_scripts" / "places-catalog.json").read_text())
+    listed = {p["slug"] for p in places}
+    places += [p for p in EXTRA_PLACES if p["slug"] not in listed]
 
     jobs, entries = [], []
     for place in places:
         folder = masters / place["slug"]
-        place["_prefix"] = find_prefix(folder)
         slug = place["slug"].split("-", 1)[1]  # "04-lofoten" -> "lofoten"
-        for style_key, style_name in STYLES:
-            src = folder / master_name(place, style_key)
-            if not src.is_file():
-                sys.exit(f"missing master: {src}")
+        for style_key, src in masters_for(folder, RATIO[place["orientation"]]):
+            style_name = STYLES[style_key]
             stem = style_key.split("_", 1)[1].lower()  # "05_Bauhaus" -> "bauhaus"
             jobs.append((str(src), str(OUT_IMG / slug), stem, args.force))
             entries.append({
@@ -125,6 +149,8 @@ def main() -> None:
                 "titlePos": place["titlePos"],
                 # Title set on a full-width band at the foot of the poster.
                 "titlePlate": bool(place.get("titlePlate")),
+                # How far a tile zooms from the top to push that band out.
+                "plateZoom": place.get("plateZoom", 1.13),
                 "style": style_name,
                 "styleKey": stem,
                 "src": f"img/{slug}/{stem}",

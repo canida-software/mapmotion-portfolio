@@ -36,6 +36,7 @@
   --tracking-label: 0.18em;
   --gap: 12px;
   --page: clamp(16px, 4.4vw, 64px);
+  --content: 1760px; /* widest the grid gets; the hero lines up with it */
   color-scheme: light;
 }
 
@@ -68,6 +69,8 @@ p, h1, h2, figure { margin: 0; }
   display: grid;
   grid-template-columns: 38% 62%;
   min-height: min(760px, 88vh);
+  max-width: calc(var(--content) + 2 * var(--page));
+  margin-inline: auto;
   padding-left: var(--page);
   border-bottom: 1px solid var(--color-rule);
 }
@@ -78,7 +81,6 @@ p, h1, h2, figure { margin: 0; }
   flex-direction: column;
   justify-content: center;
   padding: 96px 56px 120px 0;
-  background: radial-gradient(circle at 0 48%, rgb(169 126 54 / 0.1), transparent 32%);
 }
 .hero h1 {
   margin-top: 22px;
@@ -118,8 +120,8 @@ p, h1, h2, figure { margin: 0; }
   object-position: 100% center;
   /* Zoom in a little from the lower right so the poster's own printed title
      (top left) falls outside the frame; the full poster is in the grid. */
-  transform: scale(1.2);
-  transform-origin: 95% 40%;
+  transform: scale(1.25);
+  transform-origin: 95% 55%;
   filter: saturate(0.94) brightness(0.97);
 }
 .hero-media::after {
@@ -156,41 +158,16 @@ p, h1, h2, figure { margin: 0; }
 }
 
 /* ---------- Mosaic ----------
-   Each place is a block of six tiles on a 4-column grid, three rows tall
-   (layouts in scripts/build_page.py). Auto-placement fills each block;
-   data-shape only sets a tile's span, --crop aims the crop away from the
-   poster's printed title. */
-.place { max-width: 1760px; margin: 0 auto; }
-.place:first-of-type { margin-top: 48px; }
-.place + .place { margin-top: 76px; }
-.place-head {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  padding-bottom: 18px;
-}
-.place-head .kicker { flex-basis: 100%; margin-bottom: 6px; }
-.place-head h3 {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(34px, 3vw, 44px);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.015em;
-  color: var(--color-ink);
-}
-.place-sub {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 19px;
-  line-height: 1.2;
-}
+   One grid for the whole catalog, places mixed (order and tile shapes come
+   from scripts/build_page.py). data-shape sets a tile's span; --crop aims
+   the crop away from the poster's printed title. */
 .mosaic {
-  margin: 0;
+  margin: 44px auto 0;
+  max-width: var(--content);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: clamp(240px, 23.6vw, 340px);
+  /* Rows a little taller than a column is wide, at every screen width. */
+  grid-auto-rows: calc((min(100vw - 2 * var(--page), var(--content)) - 3 * var(--gap)) / 4 * 1.066);
   gap: var(--gap);
   list-style: none;
   padding: 0;
@@ -227,23 +204,36 @@ p, h1, h2, figure { margin: 0; }
 .tile button:focus-visible img { filter: saturate(1) brightness(0.84); transform: scale(1.02); }
 /* Posters with a full-width title band at the foot (Paris): zoom from the
    top so the band leaves the frame, whatever the tile's shape. */
-.tile[data-plate] img { transform: scale(1.13); transform-origin: 50% 0; }
+.tile[data-plate] img { transform: scale(var(--zoom)); transform-origin: 50% 0; }
 .tile[data-plate] button:hover img,
-.tile[data-plate] button:focus-visible img { transform: scale(1.15); }
+.tile[data-plate] button:focus-visible img { transform: scale(calc(var(--zoom) + 0.02)); }
 .tile .cap {
   position: absolute;
   left: 22px;
   right: 22px;
-  bottom: 18px;
+  bottom: 20px;
   z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tile .cap-style {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--color-accent-soft);
+}
+.tile .cap-place {
   font-family: var(--font-display);
-  font-size: clamp(22px, 1.6vw, 27px);
+  font-size: clamp(23px, 1.6vw, 28px);
   font-weight: 500;
   line-height: 1.04;
   color: var(--color-on-image);
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.38);
 }
-.tile[data-shape="big"] .cap { font-size: clamp(27px, 2.2vw, 36px); }
+.tile[data-shape="big"] .cap-place { font-size: clamp(28px, 2.2vw, 38px); }
 
 /* ---------- Footer ---------- */
 .foot {
@@ -340,13 +330,14 @@ body:has(.viewer[open]) { overflow: hidden; }
 @media (max-width: 1024px) {
   .hero { grid-template-columns: 44% 56%; }
   .hero-text { padding: 72px 36px 80px 0; }
-  /* Two columns, every tile in its poster's own shape: a crop of only a few
-     per cent would slice the printed title instead of dropping it. */
-  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: dense; }
-  .tile[data-shape] { grid-column: span 1; grid-row: auto; aspect-ratio: var(--ratio); }
-  /* Landscape blocks: the large tile and the block's last tile go full width. */
-  .tile[data-orient="landscape"][data-shape="big"],
-  .tile[data-orient="landscape"]:nth-child(6n) { grid-column: 1 / -1; }
+  /* Flowing columns, every tile in its poster's own shape: a crop of only a
+     few per cent would slice the printed title instead of dropping it, and
+     columns stack mixed landscape and portrait posters without gaps. */
+  .mosaic { display: block; columns: 2; column-gap: var(--gap); }
+  .tile { aspect-ratio: var(--ratio); margin-bottom: var(--gap); break-inside: avoid; }
+  /* Whole posters show their printed title: keep the caption clear of a
+     bottom-left one. */
+  .tile[data-title="bottom-left"]:not([data-plate]) .cap { align-items: flex-end; text-align: right; }
 }
 
 /* ---------- Phone ----------
@@ -361,12 +352,10 @@ body:has(.viewer[open]) { overflow: hidden; }
   .hero .lede { font-size: 19px; }
   .collection { padding: 40px 16px 56px; }
   .section-title span { width: 44px; }
-  .place:first-of-type { margin-top: 32px; }
-  .place + .place { margin-top: 52px; }
-  .place-head { padding-bottom: 14px; }
-  .mosaic { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 14px; }
-  .tile[data-shape], .tile[data-orient]:nth-child(n) { grid-column: auto; grid-row: auto; aspect-ratio: var(--ratio); }
-  .tile .cap, .tile[data-shape="big"] .cap { left: 18px; right: 18px; bottom: 14px; font-size: 25px; }
+  .mosaic { margin-top: 28px; columns: 1; }
+  .tile { margin-bottom: 14px; }
+  .tile .cap { left: 18px; right: 18px; bottom: 16px; }
+  .tile .cap-place, .tile[data-shape="big"] .cap-place { font-size: 28px; }
   .foot { padding: 24px 16px 32px; }
   .viewer-stage { padding: 72px 12px 8px; }
   .viewer-cap { padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); }

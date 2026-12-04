@@ -1,7 +1,7 @@
 # MapMotion portfolio
 
-The poster catalog site at <https://portfolio.mapmotion.io>: a hero and a mosaic of
-10 places × 6 styles, with an enlarged view for each poster. Static files,
+The poster catalog site at <https://portfolio.mapmotion.io>: a hero and one mixed mosaic
+of every poster in the catalog, with an enlarged view for each. Static files,
 served by GitHub Pages from the root of `main`.
 
 ## Layout
@@ -31,7 +31,7 @@ Pillow is pinned to 11.3.0 on purpose: another version produced damaged JPEG
 corners in this catalog. The script refuses to run on a different version.
 Existing derivatives are skipped; pass `--force` to rebuild them.
 
-Per place and style the grid uses one ratio: 7×5 for landscape places, 5×7 for
+Per place and style the site uses one ratio: 7×5 for landscape places, 5×7 for
 portrait ones. The largest published size (1600 px) is about 18% of a master's
 long edge: fine on screen, not enough to print.
 
@@ -43,12 +43,15 @@ python3 -m http.server 8765
 
 ## Grid notes
 
-- Each place is one cluster of six tiles, three rows of a four-column grid.
-  Landscape clusters alternate their layout; portrait clusters use only
-  near-square tiles.
+- One mosaic, places mixed: a place does not repeat within four tiles. Every
+  six tiles fill three rows of the four-column grid; wide tiles only take
+  landscape posters.
+- Places don't all have the same styles: each shows what its folder holds.
+  Style names live in `STYLES`, places missing from `places-catalog.json` in
+  `EXTRA_PLACES` (both in `scripts/build_derivatives.py`).
 - Tiles crop toward the corner opposite the poster's printed title (from
   `titlePos` in the catalog), so a cropped tile drops the title instead of
-  slicing it. Paris prints its title on a full-width band, so its tiles zoom
-  from the top instead.
+  slicing it. Paris and Stockholm print their title on a full-width band, so
+  their tiles zoom from the top instead.
 - On tablets and phones every tile shows its whole poster, uncropped.
 - `#<place>-<style>` (for example `#lofoten-bauhaus`) opens that poster directly.
