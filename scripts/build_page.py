@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 from html import escape
+from itertools import product
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -18,17 +19,20 @@ POSTERS: list[dict] = DATA["posters"]
 
 HERO = ("lofoten", "watercolorvintage")  # place, styleKey: Lofoten in Vintage Atlas
 
-# One mosaic for the whole catalog, places mixed. On the desktop grid
-# (4 columns) every six tiles fill three rows, alternating
-#     A A B B        B B A A
-#     A A C D   and  C D A A
-#     E E F F        E E F F
-# "wide" tiles (B, E, F) only take landscape posters: a 5:7 poster in a 2:1
-# tile would lose most of its height. "big" and "single" take either.
-BLOCKS = [
-    ["big", "wide", "single", "single", "wide", "wide"],
-    ["wide", "big", "single", "single", "wide", "wide"],
+# One mosaic for the whole catalog, places mixed. The tile shapes follow the
+# reference portfolio's mosaic, its first 20 tiles in order (big = 2x2,
+# wide = 2x1, single = 1x1), repeated; the grid packs them densely on 4
+# columns, so the large tiles interlock across rows.
+SEQUENCE = [
+    "big", "single", "single", "wide", "single",
+    "single", "big", "big", "single", "single",
+    "single", "big", "single", "single", "wide",
+    "big", "single", "wide", "single", "single",
 ]
+SPAN = {"big": (2, 2), "wide": (2, 1), "single": (1, 1)}
+COLUMNS = 4
+# "wide" tiles only take landscape posters: a 5:7 poster in a 2:1 tile would
+# lose most of its height. "big" and "single" take either.
 NO_REPEAT = 4  # a place does not come back within this many tiles
 
 # Crop toward the corner opposite the printed title, so a cut tile drops the
@@ -87,28 +91,49 @@ def interleaved() -> list[dict]:
     return out
 
 
+def holes(shapes: list[str]) -> int:
+    """Empty cells left when CSS grid packs these tiles densely
+    (grid-auto-flow: dense) on the desktop grid."""
+    taken: set[tuple[int, int]] = set()
+    for s in shapes:
+        w, h = SPAN[s]
+        r = 0
+        while True:
+            c = next((c for c in range(COLUMNS - w + 1)
+                      if all((r + dr, c + dc) not in taken
+                             for dr in range(h) for dc in range(w))), None)
+            if c is not None:
+                break
+            r += 1
+        taken |= {(r + dr, c + dc) for dr in range(h) for dc in range(w)}
+    rows = max(r for r, _ in taken) + 1
+    return rows * COLUMNS - len(taken)
+
+
+def shapes_for(n: int) -> list[str]:
+    """The sequence repeated for n tiles, with the last tiles adjusted so the
+    grid ends on a full row."""
+    shapes = [SEQUENCE[i % len(SEQUENCE)] for i in range(n)]
+    if holes(shapes) == 0:
+        return shapes
+    for k in range(1, 4):  # change as few of the last tiles as possible
+        for tail in product(SPAN, repeat=k):
+            trial = shapes[:-k] + list(tail)
+            if holes(trial) == 0:
+                return trial
+    return shapes
+
+
 def layout() -> list[tuple[str, dict]]:
     """Give every poster a tile shape and a position in the mosaic."""
     queue = interleaved()
-    full_blocks, rest = divmod(len(queue), 6)
-    shapes = [s for b in range(full_blocks) for s in BLOCKS[b % 2]]
-    # A short last block: big pairs fill two rows, an odd one out is wide.
-    shapes += ["big"] * (rest - rest % 2) + ["wide"] * (rest % 2)
-
     placed: list[tuple[str, dict]] = []
-    for n, shape in enumerate(shapes):
+    for shape in shapes_for(len(queue)):
         recent = {p["place"] for _, p in placed[-NO_REPEAT:]}
         fits = [p for p in queue
                 if shape != "wide" or p["orientation"] == "landscape"]
         if not fits:  # no landscape poster left for a wide tile
             shape, fits = "single", queue
-        # Spread the portrait posters over the page: take one for a
-        # non-wide tile while they are not yet ahead of the slots left.
-        if shape != "wide":
-            portraits = [p for p in fits if p["orientation"] == "portrait"]
-            slots_left = sum(1 for s in shapes[n:] if s != "wide")
-            if portraits and len(portraits) * 2 >= slots_left:
-                fits = portraits + [p for p in fits if p not in portraits]
         pick = next((p for p in fits if p["place"] not in recent), fits[0])
         queue.remove(pick)
         placed.append((shape, pick))

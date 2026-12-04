@@ -168,6 +168,7 @@ p, h1, h2, figure { margin: 0; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   /* Rows a little taller than a column is wide, at every screen width. */
   grid-auto-rows: calc((min(100vw - 2 * var(--page), var(--content)) - 3 * var(--gap)) / 4 * 1.066);
+  grid-auto-flow: dense;
   gap: var(--gap);
   list-style: none;
   padding: 0;
@@ -190,27 +191,29 @@ p, h1, h2, figure { margin: 0; }
 .tile img {
   object-fit: cover;
   object-position: var(--crop, center);
-  filter: saturate(0.96) brightness(0.96);
-  transition: filter 0.3s ease, transform 0.6s ease;
+  /* Image treatment as on the reference: a little darker at rest, darker
+     still on hover, no zoom. */
+  filter: saturate(0.96) contrast(0.98) brightness(0.86);
+  transition: filter 0.3s ease;
 }
 .tile button::after {
   content: "";
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(180deg, transparent 50%, rgb(6 18 31 / 0.72) 100%);
+  background:
+    linear-gradient(180deg, transparent 44%, rgb(3 17 31 / 0.72) 100%),
+    linear-gradient(90deg, rgb(3 17 31 / 0.16), transparent 38%);
 }
 .tile button:hover img,
-.tile button:focus-visible img { filter: saturate(1) brightness(0.84); transform: scale(1.02); }
+.tile button:focus-visible img { filter: saturate(1) contrast(1.02) brightness(0.78); }
 /* Posters with a full-width title band at the foot (Paris): zoom from the
    top so the band leaves the frame, whatever the tile's shape. */
 .tile[data-plate] img { transform: scale(var(--zoom)); transform-origin: 50% 0; }
-.tile[data-plate] button:hover img,
-.tile[data-plate] button:focus-visible img { transform: scale(calc(var(--zoom) + 0.02)); }
 .tile .cap {
   position: absolute;
-  left: 22px;
-  right: 22px;
+  left: 20px;
+  right: 20px;
   bottom: 20px;
   z-index: 1;
   display: flex;
@@ -227,13 +230,14 @@ p, h1, h2, figure { margin: 0; }
 }
 .tile .cap-place {
   font-family: var(--font-display);
-  font-size: clamp(23px, 1.6vw, 28px);
+  font-size: clamp(23px, 1.55vw, 30px);
   font-weight: 500;
   line-height: 1.04;
   color: var(--color-on-image);
   text-shadow: 0 2px 18px rgb(0 0 0 / 0.38);
 }
-.tile[data-shape="big"] .cap-place { font-size: clamp(28px, 2.2vw, 38px); }
+.tile[data-shape="big"] .cap { left: 26px; right: 26px; bottom: 24px; }
+.tile[data-shape="big"] .cap-place { font-size: clamp(28px, 2.1vw, 38px); }
 
 /* ---------- Footer ---------- */
 .foot {
@@ -370,5 +374,4 @@ body:has(.viewer[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .tile img { transition: none; }
-  .tile button:hover img { transform: none; }
 }

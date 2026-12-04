@@ -43,9 +43,10 @@ python3 -m http.server 8765
 
 ## Grid notes
 
-- One mosaic, places mixed: a place does not repeat within four tiles. Every
-  six tiles fill three rows of the four-column grid; wide tiles only take
-  landscape posters.
+- One mosaic, places mixed: a place does not repeat within four tiles. Tile
+  shapes repeat the reference portfolio's 20-tile sequence (2×2, 2×1 and 1×1
+  tiles, densely packed on four columns); the last tiles are adjusted so the
+  grid ends on a full row. Wide tiles only take landscape posters.
 - Places don't all have the same styles: each shows what its folder holds.
   Style names live in `STYLES`, places missing from `places-catalog.json` in
   `EXTRA_PLACES` (both in `scripts/build_derivatives.py`).
