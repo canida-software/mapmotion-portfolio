@@ -172,19 +172,9 @@ def and_list(items: list[str]) -> str:
 
 
 def lede() -> str:
-    """Name the styles most places share, then the ones only some places have."""
-    places = by_place()
-    counts: dict[str, int] = {}
-    for p in POSTERS:
-        counts[p["style"]] = counts.get(p["style"], 0) + 1
-    shared = [s for s in dict.fromkeys(p["style"] for p in POSTERS) if counts[s] > 1]
-    text = (f"Map art of cities, coasts and islands, "
-            f"drawn in {and_list(shared)}")
-    for styles in places.values():
-        own = [p["style"] for p in styles if counts[p["style"]] == 1]
-        if own:
-            text += f", with {styles[0]['title']} in {and_list(own)}"
-    return text + "."
+    """Every style in the catalog, in catalog order, as one list."""
+    styles = list(dict.fromkeys(p["style"] for p in POSTERS))
+    return f"Map art of cities, coasts and islands, drawn in {and_list(styles)}."
 
 
 def main() -> None:
