@@ -174,7 +174,7 @@ def lede() -> str:
     for p in POSTERS:
         counts[p["style"]] = counts.get(p["style"], 0) + 1
     shared = [s for s in dict.fromkeys(p["style"] for p in POSTERS) if counts[s] > 1]
-    text = (f"Fine art map posters of coastlines, lagoons and harbour cities, "
+    text = (f"Posters of coastlines, lagoons and harbour cities, "
             f"drawn in {and_list(shared)}")
     for styles in places.values():
         own = [p["style"] for p in styles if counts[p["style"]] == 1]
@@ -208,7 +208,9 @@ def main() -> None:
 <meta property="og:image" content="https://portfolio.mapmotion.io/{hero['src']}-1600.jpg">
 <meta property="og:url" content="https://portfolio.mapmotion.io/">
 <link rel="canonical" href="https://portfolio.mapmotion.io/">
+<link rel="icon" href="assets/favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="preload" href="assets/fonts/cormorant-garamond-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
 </head>

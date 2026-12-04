@@ -9,11 +9,12 @@ served by GitHub Pages from the root of `main`.
 | Path | What |
 | --- | --- |
 | `index.html` | Generated page. Don't edit by hand; run `scripts/build_page.py`. |
-| `assets/` | Stylesheet, viewer script, favicon, self-hosted fonts (Cormorant Garamond, Inter; SIL Open Font License). |
+| `assets/` | Stylesheet, viewer script, favicons, self-hosted fonts (Cormorant Garamond, Inter; SIL Open Font License). |
 | `img/<place>/<style>-<size>.{avif,webp,jpg}` | Web derivatives, 480 / 960 / 1600 px on the long edge. |
 | `data/posters.json` | Poster list the page is built from. |
 | `scripts/build_derivatives.py` | Makes `img/` and `data/posters.json` from the print masters. |
 | `scripts/build_page.py` | Writes `index.html` from `data/posters.json`. |
+| `scripts/build_favicon.py` | Draws the favicons from the MapMotion mark in the Art Deco palette (gold on navy). |
 | `CNAME` | Custom domain for GitHub Pages. |
 
 ## Rebuilding
