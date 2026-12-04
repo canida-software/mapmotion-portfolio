@@ -1,0 +1,385 @@
+/* Fonts: Cormorant Garamond and Inter (SIL Open Font License), self-hosted, latin subset. */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/cormorant-garamond-500.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/cormorant-garamond-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("fonts/inter-latin.woff2") format("woff2");
+}
+
+:root {
+  --color-ground: #f5f0e6;
+  --color-surface: #fffcf6;
+  --color-ink: #0b1d2e;
+  --color-ink-muted: #6b645b;
+  --color-rule: #dacfbe;
+  --color-accent: #a97e36;
+  --color-accent-soft: #d5b878;
+  --color-on-image: #f7f0e6;
+  --color-scrim: #06121f;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --tracking-label: 0.18em;
+  --gap: 12px;
+  --page: clamp(16px, 4.4vw, 64px);
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--color-ground);
+  color: var(--color-ink-muted);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+p, h1, h2, figure { margin: 0; }
+
+.kicker {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--color-accent);
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 38% 62%;
+  min-height: min(760px, 88vh);
+  padding-left: var(--page);
+  border-bottom: 1px solid var(--color-rule);
+}
+.hero-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 96px 56px 120px 0;
+  background: radial-gradient(circle at 0 48%, rgb(169 126 54 / 0.1), transparent 32%);
+}
+.hero h1 {
+  margin-top: 22px;
+  max-width: 470px;
+  font-family: var(--font-display);
+  font-size: clamp(56px, 5.8vw, 92px);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.026em;
+  color: var(--color-ink);
+}
+.hero .rule {
+  width: 72px;
+  height: 1px;
+  margin: 30px 0;
+  background: var(--color-accent-soft);
+}
+.hero .lede {
+  max-width: 400px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 21px;
+  line-height: 1.34;
+}
+.hero-media {
+  position: relative;
+  overflow: hidden;
+  min-height: 100%;
+  background: var(--color-ground);
+}
+.hero-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 100% center;
+  /* Zoom in a little from the lower right so the poster's own printed title
+     (top left) falls outside the frame; the full poster is in the grid. */
+  transform: scale(1.2);
+  transform-origin: 95% 40%;
+  filter: saturate(0.94) brightness(0.97);
+}
+.hero-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--color-ground) 0, rgb(245 240 230 / 0.35) 16%, transparent 36%),
+    linear-gradient(transparent 70%, rgb(245 240 230 / 0.3));
+}
+
+/* ---------- Section title ---------- */
+.collection { padding: 64px var(--page) 96px; }
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.section-title span {
+  width: 90px;
+  height: 1px;
+  background: var(--color-accent-soft);
+}
+.section-title h2 {
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  line-height: 1;
+  color: var(--color-ink-muted);
+}
+
+/* ---------- Mosaic ----------
+   Each place is a block of six tiles on a 4-column grid, three rows tall
+   (layouts in scripts/build_page.py). Auto-placement fills each block;
+   data-shape only sets a tile's span, --crop aims the crop away from the
+   poster's printed title. */
+.place { max-width: 1760px; margin: 0 auto; }
+.place:first-of-type { margin-top: 48px; }
+.place + .place { margin-top: 76px; }
+.place-head {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  padding-bottom: 18px;
+}
+.place-head .kicker { flex-basis: 100%; margin-bottom: 6px; }
+.place-head h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(34px, 3vw, 44px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  color: var(--color-ink);
+}
+.place-sub {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.mosaic {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: clamp(240px, 23.6vw, 340px);
+  gap: var(--gap);
+  list-style: none;
+  padding: 0;
+}
+.tile { position: relative; min-width: 0; }
+.tile[data-shape="big"] { grid-column: span 2; grid-row: span 2; }
+.tile[data-shape="wide"] { grid-column: span 2; }
+
+.tile button {
+  all: unset;
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  cursor: zoom-in;
+  background: var(--color-rule);
+}
+.tile button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.tile picture, .tile img { width: 100%; height: 100%; }
+.tile img {
+  object-fit: cover;
+  object-position: var(--crop, center);
+  filter: saturate(0.96) brightness(0.96);
+  transition: filter 0.3s ease, transform 0.6s ease;
+}
+.tile button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent 50%, rgb(6 18 31 / 0.72) 100%);
+}
+.tile button:hover img,
+.tile button:focus-visible img { filter: saturate(1) brightness(0.84); transform: scale(1.02); }
+/* Posters with a full-width title band at the foot (Paris): zoom from the
+   top so the band leaves the frame, whatever the tile's shape. */
+.tile[data-plate] img { transform: scale(1.13); transform-origin: 50% 0; }
+.tile[data-plate] button:hover img,
+.tile[data-plate] button:focus-visible img { transform: scale(1.15); }
+.tile .cap {
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  bottom: 18px;
+  z-index: 1;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 1.6vw, 27px);
+  font-weight: 500;
+  line-height: 1.04;
+  color: var(--color-on-image);
+  text-shadow: 0 2px 18px rgb(0 0 0 / 0.38);
+}
+.tile[data-shape="big"] .cap { font-size: clamp(27px, 2.2vw, 36px); }
+
+/* ---------- Footer ---------- */
+.foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px var(--page) 40px;
+  border-top: 1px solid var(--color-rule);
+  font-size: 13px;
+}
+.foot a { color: var(--color-ink); text-decoration: none; }
+.foot a:hover { color: var(--color-accent); }
+
+/* ---------- Enlarged view ---------- */
+.viewer {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgb(6 18 31 / 0.96);
+  color: var(--color-on-image);
+  overscroll-behavior: contain;
+}
+.viewer::backdrop { background: rgb(6 18 31 / 0.6); }
+.viewer[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.viewer-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 48px 120px 16px;
+}
+.viewer-stage picture { display: contents; }
+.viewer-stage img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.45);
+  background: rgb(247 240 230 / 0.06);
+}
+.viewer-cap {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 20px 64px 36px;
+}
+.viewer-cap h2 {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 500;
+  line-height: 1;
+}
+.viewer-cap .sub {
+  margin-top: 8px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  color: rgb(247 240 230 / 0.7);
+}
+.viewer-count {
+  font-size: 12px;
+  letter-spacing: var(--tracking-label);
+  color: rgb(247 240 230 / 0.6);
+  white-space: nowrap;
+}
+.viewer-btn {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 1px solid rgb(247 240 230 / 0.28);
+  border-radius: 50%;
+  background: rgb(6 18 31 / 0.4);
+  color: var(--color-on-image);
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+.viewer-btn:hover, .viewer-btn:focus-visible { border-color: var(--color-accent-soft); outline: none; }
+.viewer-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.viewer-prev { left: 40px; top: calc(50% - 60px); }
+.viewer-next { right: 40px; top: calc(50% - 60px); }
+.viewer-close { right: 40px; top: 32px; }
+body:has(.viewer[open]) { overflow: hidden; }
+
+/* ---------- Tablet ---------- */
+@media (max-width: 1024px) {
+  .hero { grid-template-columns: 44% 56%; }
+  .hero-text { padding: 72px 36px 80px 0; }
+  /* Two columns, every tile in its poster's own shape: a crop of only a few
+     per cent would slice the printed title instead of dropping it. */
+  .mosaic { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto; grid-auto-flow: dense; }
+  .tile[data-shape] { grid-column: span 1; grid-row: auto; aspect-ratio: var(--ratio); }
+  /* Landscape blocks: the large tile and the block's last tile go full width. */
+  .tile[data-orient="landscape"][data-shape="big"],
+  .tile[data-orient="landscape"]:nth-child(6n) { grid-column: 1 / -1; }
+}
+
+/* ---------- Phone ----------
+   One column; each tile takes its poster's own shape, so nothing is cropped. */
+@media (max-width: 720px) {
+  .hero { display: flex; flex-direction: column-reverse; min-height: 0; padding: 0; }
+  .hero-media { height: 300px; min-height: 0; }
+  .hero-media::after { background: linear-gradient(transparent 55%, var(--color-ground)); }
+  .hero-text { padding: 8px 20px 44px; background: none; }
+  .hero h1 { margin-top: 16px; font-size: 48px; line-height: 0.98; letter-spacing: -0.02em; }
+  .hero .rule { width: 56px; margin: 22px 0; }
+  .hero .lede { font-size: 19px; }
+  .collection { padding: 40px 16px 56px; }
+  .section-title span { width: 44px; }
+  .place:first-of-type { margin-top: 32px; }
+  .place + .place { margin-top: 52px; }
+  .place-head { padding-bottom: 14px; }
+  .mosaic { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 14px; }
+  .tile[data-shape], .tile[data-orient]:nth-child(n) { grid-column: auto; grid-row: auto; aspect-ratio: var(--ratio); }
+  .tile .cap, .tile[data-shape="big"] .cap { left: 18px; right: 18px; bottom: 14px; font-size: 25px; }
+  .foot { padding: 24px 16px 32px; }
+  .viewer-stage { padding: 72px 12px 8px; }
+  .viewer-cap { padding: 14px 20px calc(24px + env(safe-area-inset-bottom)); }
+  .viewer-cap h2 { font-size: 28px; }
+  .viewer-btn { width: 44px; height: 44px; }
+  .viewer-prev, .viewer-next { top: auto; bottom: calc(28px + env(safe-area-inset-bottom)); }
+  .viewer-prev { left: auto; right: 72px; }
+  .viewer-next { right: 20px; }
+  .viewer-close { right: 16px; top: 16px; }
+  .viewer-count { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile img { transition: none; }
+  .tile button:hover img { transform: none; }
+}
