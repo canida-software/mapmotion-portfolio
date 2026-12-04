@@ -11,8 +11,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "assets"
 
@@ -70,7 +68,22 @@ def svg() -> str:
     )
 
 
-def raster(size: int) -> Image.Image:
+def mark_svg(outer: str, inner: str, label: str = "MapMotion") -> str:
+    """The bare mark as inline SVG, for the page footer."""
+    def path(polys):
+        return " ".join("M" + " L".join(f"{x:.3f},{y:.3f}" for x, y in p) + " Z"
+                        for p in polys)
+    a11y = f'role="img" aria-label="{label}"' if label else 'aria-hidden="true"'
+    return (
+        f'<svg class="mark" viewBox="0 0 {MARK_W:.3f} {MARK_H:.3f}" {a11y}>'
+        f'<path fill="{outer}" d="{path(OUTER)}"/>'
+        f'<path fill="{inner}" d="{path(INNER)}"/></svg>'
+    )
+
+
+def raster(size: int):
+    from PIL import Image, ImageDraw  # only the favicon build needs Pillow
+
     ss = 8  # draw large, shrink for smooth edges
     big = size * ss
     img = Image.new("RGBA", (big, big), (0, 0, 0, 0))
@@ -84,6 +97,8 @@ def raster(size: int) -> Image.Image:
 
 
 def main() -> None:
+    from PIL import Image
+
     (OUT / "favicon.svg").write_text(svg())
     raster(48).save(OUT / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48)])
     # iOS draws its own rounded corners: give it the full square.

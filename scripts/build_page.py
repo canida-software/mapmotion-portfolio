@@ -12,11 +12,13 @@ from html import escape
 from itertools import product
 from pathlib import Path
 
+
 REPO = Path(__file__).resolve().parent.parent
 DATA = json.loads((REPO / "data" / "posters.json").read_text())
 SIZES: list[int] = DATA["sizes"]
 POSTERS: list[dict] = DATA["posters"]
 
+YEAR = 2026
 HERO = ("lofoten", "watercolorvintage")  # place, styleKey: Lofoten in Vintage Atlas
 
 # One mosaic for the whole catalog, places mixed. The tile shapes follow the
@@ -200,10 +202,10 @@ def main() -> None:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>MapMotion Poster Catalog</title>
+<title>MapMotion Portfolio</title>
 <meta name="description" content="{escape(lede())}">
 <meta name="theme-color" content="#f5f0e6">
-<meta property="og:title" content="MapMotion Poster Catalog">
+<meta property="og:title" content="MapMotion Portfolio">
 <meta property="og:description" content="{escape(headline)}.">
 <meta property="og:image" content="https://portfolio.mapmotion.io/{hero['src']}-1600.jpg">
 <meta property="og:url" content="https://portfolio.mapmotion.io/">
@@ -218,7 +220,7 @@ def main() -> None:
 <main>
   <section class="hero">
     <div class="hero-text">
-      <p class="kicker">MapMotion · Poster catalog</p>
+      <p class="kicker">MapMotion · Portfolio</p>
       <h1>{escape(headline)}</h1>
       <div class="rule" aria-hidden="true"></div>
       <p class="lede">{escape(lede())}</p>
@@ -237,8 +239,12 @@ def main() -> None:
 </main>
 
 <footer class="foot">
-  <span>© 2026 MapMotion</span>
-  <a href="https://mapmotion.io">mapmotion.io</a>
+  <span>© {YEAR} MapMotion · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span>
+  <nav class="foot-links" aria-label="Footer">
+    <a href="https://mapmotion.io">mapmotion.io</a>
+    <a href="https://canida.io/impressum" hreflang="de">Imprint</a>
+    <a href="https://canida.io/datenschutz" hreflang="de">Privacy</a>
+  </nav>
 </footer>
 
 <dialog class="viewer" aria-label="Enlarged poster">

@@ -245,13 +245,15 @@ p, h1, h2, figure { margin: 0; }
 .foot {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   padding: 28px var(--page) 40px;
   border-top: 1px solid var(--color-rule);
   font-size: 13px;
 }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 .foot a { color: var(--color-ink); text-decoration: none; }
-.foot a:hover { color: var(--color-accent); }
+.foot a:hover, .foot a:focus-visible { color: var(--color-accent); }
 
 /* ---------- Enlarged view ---------- */
 .viewer {
@@ -341,9 +343,10 @@ body:has(.viewer[open]) { overflow: hidden; }
      columns stack mixed landscape and portrait posters without gaps. */
   .mosaic { display: block; columns: 2; column-gap: var(--gap); }
   .tile { aspect-ratio: var(--ratio); margin-bottom: var(--gap); break-inside: avoid; }
-  /* Whole posters show their printed title: keep the caption clear of a
-     bottom-left one. */
-  .tile[data-title="bottom-left"]:not([data-plate]) .cap { align-items: flex-end; text-align: right; }
+  /* Whole posters show their printed title. Captions stay left-aligned, so a
+     poster that prints its title bottom left zooms from the top a little and
+     the title leaves the frame. */
+  .tile[data-title="bottom-left"]:not([data-plate]) img { transform: scale(1.22); transform-origin: 50% 0; }
 }
 
 /* ---------- Phone ----------
