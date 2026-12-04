@@ -12,6 +12,8 @@ from html import escape
 from itertools import product
 from pathlib import Path
 
+from build_favicon import mark_svg
+
 
 REPO = Path(__file__).resolve().parent.parent
 DATA = json.loads((REPO / "data" / "posters.json").read_text())
@@ -176,7 +178,7 @@ def lede() -> str:
     for p in POSTERS:
         counts[p["style"]] = counts.get(p["style"], 0) + 1
     shared = [s for s in dict.fromkeys(p["style"] for p in POSTERS) if counts[s] > 1]
-    text = (f"Posters of coastlines, lagoons and harbour cities, "
+    text = (f"Map art of cities, coasts and islands, "
             f"drawn in {and_list(shared)}")
     for styles in places.values():
         own = [p["style"] for p in styles if counts[p["style"]] == 1]
@@ -195,7 +197,7 @@ def main() -> None:
     ]
     # No counts in the headline: it should not change when a place or style
     # is added. The lede lists the current styles from the data.
-    headline = "Fine art maps of the world\u2019s waterfronts"
+    headline = "Fine art maps of the world"
 
     html = f"""<!doctype html>
 <html lang="en">
@@ -220,7 +222,6 @@ def main() -> None:
 <main>
   <section class="hero">
     <div class="hero-text">
-      <p class="kicker">MapMotion · Portfolio</p>
       <h1>{escape(headline)}</h1>
       <div class="rule" aria-hidden="true"></div>
       <p class="lede">{escape(lede())}</p>
@@ -239,9 +240,9 @@ def main() -> None:
 </main>
 
 <footer class="foot">
-  <span>© {YEAR} MapMotion · Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span>
-  <nav class="foot-links" aria-label="Footer">
-    <a href="https://mapmotion.io">mapmotion.io</a>
+  <p class="foot-legal"><span>© {YEAR} MapMotion</span><span class="sep" aria-hidden="true"> · </span><span>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors</span></p>
+  {mark_svg("#000", "#000", label="MapMotion")}
+  <nav class="foot-links" aria-label="Legal">
     <a href="https://canida.io/impressum" hreflang="de">Imprint</a>
     <a href="https://canida.io/datenschutz" hreflang="de">Privacy</a>
   </nav>
